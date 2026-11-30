@@ -1,10 +1,8 @@
 import { displayAmount } from '../../domain/ingredients.js';
 import { displayQuantity, formatQuantity, readQuantity } from '../../domain/quantity.js';
 import { SAME, over, quantityRatio, ratio, ratioQuantity, sameRatio, scaleIngredient, scaleQuantity, scaleYield, yieldAmount } from '../../domain/scale.js';
-import { findDurations } from '../../domain/timers.js';
 import { h } from '../dom.js';
 import { formatMoment, t, uiLang } from '../i18n.js';
-import { timerTray } from '../timers.js';
 import { keepScreenOn } from '../wake-lock.js';
 import { extras, lastTime, section } from './recipe.js';
 
@@ -12,7 +10,6 @@ import { extras, lastTime, section } from './recipe.js';
 /** @typedef {import('../../domain/recipe.js').Ingredient} Ingredient */
 /** @typedef {import('../../domain/recipe.js').Lang} Lang */
 /** @typedef {import('../../domain/scale.js').Ratio} Ratio */
-/** @typedef {import('../../domain/timers.js').Duration} Duration */
 /** @typedef {import('../dom.js').Child} Child */
 
 /** The amounts offered with one tap: half, as written, double, triple. */
@@ -26,8 +23,7 @@ const BIGGEST = 100;
  * ingredients and steps to tick them off; the first step not ticked is the
  * one to do now. Ticks live on this screen only and are never saved (R3.2).
  * There's nothing here to edit: the one thing cook mode writes is a dated
- * note for next time (R3.3). The amounts can be scaled (×½, ×2, makes 36),
- * and a time in a step sets a timer, for this screen only, like the ticks.
+ * note for next time (R3.3). The amounts can be scaled (×½, ×2, makes 36).
  * @param {Recipe} recipe
  * @param {{
  *   addNote: (text: string) => Promise<void>,
@@ -35,9 +31,8 @@ const BIGGEST = 100;
  *   onLeave: (cleanup: () => void) => void,
  * }} options
  *   addNote: saves a cook's note to the recipe. leaving: cook mode keeps
- *   leaving.unsaved up to date, so a half-written note or a timer isn't lost
- *   on the way out. onLeave: given what to do when the app moves on: let the
- *   screen sleep, stop the timers.
+ *   leaving.unsaved up to date, so a half-written note isn't lost on the way
+ *   out. onLeave: given what to do when the app moves on: let the screen sleep.
  */
 export function cookView(recipe, { addNote, leaving, onLeave }) {
   const { lang } = recipe;
@@ -53,8 +48,6 @@ export function cookView(recipe, { addNote, leaving, onLeave }) {
   onLeave(keepScreenOn((on) => {
     screenOn.hidden = !on;
   }));
-  const timers = timerTray();
-  onLeave(timers.stop);
 
   // Ingredients: tick them off as they're measured out.
   const groups = recipe.ingredients.filter((group) => group.items.length > 0);
@@ -118,18 +111,8 @@ export function cookView(recipe, { addNote, leaving, onLeave }) {
     h('ol', { class: 'cook-list cook-steps', role: 'list', lang, 'aria-label': heading || t.steps },
       ...steps.map((step) => {
         number += 1;
-        const n = number;
-        const times = findDurations(step, lang);
-        // Each time in a step sets a timer, ready to start.
-        const timerButtons = times.map((time, i) => h('button', {
-          type: 'button',
-          class: 'timer-chip',
-          'aria-label': t.setTimer(time.text),
-          onclick: () => timers.add({ key: `${n}:${i}`, seconds: time.seconds, label: [t.stepNumber(n), ' · ', h('span', { lang }, time.text)] }),
-        }, h('span', { lang }, time.text)));
         const row = h('li', null,
-          tickable(stepTicks, h('span', { class: 'number' }, String(number)), ' ', h('span', { class: 'line' }, ...withTimes(step, times))),
-          timerButtons.length > 0 && h('div', { class: 'step-timers' }, ...timerButtons));
+          tickable(stepTicks, h('span', { class: 'number' }, String(number)), ' ', h('span', { class: 'line' }, step)));
         stepRows.push(row);
         return row;
       })),
@@ -151,8 +134,7 @@ export function cookView(recipe, { addNote, leaving, onLeave }) {
   const saveNote = h('button', { type: 'submit', class: 'button primary', disabled: true }, t.saveNote);
   const status = h('p', { class: 'foot-status', role: 'status' });
   const typed = () => note.value.trim() !== '';
-  leaving.unsaved = () => typed() || timers.active();
-  leaving.message = () => (typed() ? t.leaveUnsaved : t.leaveTimers);
+  leaving.unsaved = typed;
 
   const close = () => {
     note.value = '';
@@ -218,7 +200,6 @@ export function cookView(recipe, { addNote, leaving, onLeave }) {
       stepLists.length > 0 && progressSection('preparation', t.preparation, stepProgress, ...stepLists),
       ...extras(recipe)),
     h('div', { class: 'foot' },
-      timers.element,
       status,
       h('button', { type: 'button', class: 'button secondary wide pen', onclick: open }, t.noteForNextTime)),
     sheet,
@@ -326,24 +307,6 @@ function readAmount(text) {
 function scaledMakes(makes, factor, lang) {
   const found = sameRatio(factor, SAME) ? null : scaleYield(makes, factor, lang);
   return found ? `${found.before}${displayQuantity(found.quantity, lang)}${found.after && ` ${found.after}`}` : makes;
-}
-
-/**
- * A step's text with its times marked, where the timers come from.
- * @param {string} step
- * @param {Duration[]} times
- * @returns {Child[]}
- */
-function withTimes(step, times) {
-  /** @type {Child[]} */
-  const parts = [];
-  let at = 0;
-  for (const time of times) {
-    parts.push(step.slice(at, time.start), h('span', { class: 'time' }, time.text));
-    at = time.end;
-  }
-  parts.push(step.slice(at));
-  return parts;
 }
 
 /**
