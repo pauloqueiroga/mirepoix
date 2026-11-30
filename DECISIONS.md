@@ -196,7 +196,7 @@ To change a decision, add a new entry and mark the old one **Superseded by Dn**.
 
 **Accepted** · 2026-10-23
 
-How D4–D7 came out in code (`app/store/`), and the choices made on the way.
+How D4-D7 came out in code (`app/store/`), and the choices made on the way.
 
 - **Files in the data repository:** `vault.json`, and one `recipes/<id>.json` per recipe (the id URL-encoded). Any other file (a README, say) is left alone.
 - **The vault:** `{ format: "mirepoix-vault", version: 1, kdf: { name: "PBKDF2", hash: "SHA-256", iterations, salt }, check }`. `check` is a known text sealed with the key, so a wrong passphrase is caught before anything downloads. Passphrases are NFC-normalized first, so accents typed on any keyboard give the same key. A new vault needs at least 8 characters.
@@ -231,7 +231,7 @@ How D4–D7 came out in code (`app/store/`), and the choices made on the way.
 - **Reading:** the recipe shows the newest note as "Last time" near the top. Once there's more than one, a "Cook's notes" section at the bottom lists them all, newest first, with their dates.
 - **Analytics** hears "cook mode", and while it's on, the tab title is "Cook mode" (D14).
 - **Consequences:** a note saved by mistake stays. If that turns out to matter, a note could be hidden later with a marker that merges just like a note does. An accidental Back loses the ticks.
-- **Extended by D22:** scaling, which, like the ticks, lives on the screen only. (D24 added timers; D25 took them out again.)
+- **Extended by D22:** scaling, which, like the ticks, lives on the screen only.
 
 ## D19. Tags, and filtering the list by tag
 
@@ -300,22 +300,22 @@ How D4–D7 came out in code (`app/store/`), and the choices made on the way.
 
 ## D24. Timers from steps
 
-**Superseded by D25** · 2026-11-09
+**Superseded** · 2026-11-09
 
-- **Context:** "Timers from step text ('bake 10–12 minutes')" was in Someday; the maintainer asked for timers that can be adjusted before they start and while they run.
-- **Finding times** (`domain/timers.js`): in each step, in English and Portuguese, with the reader that reads amounts (D9): "10–12 minutes", "2 to 3 hours", "1 hour 15 minutes", "1h30", "1 hora e meia", "meia hora", "dois ou três minutos", "a 5-minute rest", "5 more minutes". Hours, minutes and seconds, with their usual abbreviations, but not "m" or "s" alone. Temperatures and "a few minutes" are left alone.
-- **In cook mode:** each time is marked in its step, with a button under the step. A tap sets a timer in a tray above the bottom bar, **not running yet**: − and + (a minute, or 10 seconds for times under two minutes) before it starts or while it runs, Start, Pause, Resume, and × to take it away. A range starts at its short end, and its label keeps the whole range ("Step 4 · 10–12 minutes"). One timer per time in a step: a second tap brings back the one set. Several can run at once.
+- **Context:** "Timers from step text ('bake 10-12 minutes')" was in Someday; the maintainer asked for timers that can be adjusted before they start and while they run.
+- **Finding times** (`domain/timers.js`): in each step, in English and Portuguese, with the reader that reads amounts (D9): "10-12 minutes", "2 to 3 hours", "1 hour 15 minutes", "1h30", "1 hora e meia", "meia hora", "dois ou três minutos", "a 5-minute rest", "5 more minutes". Hours, minutes and seconds, with their usual abbreviations, but not "m" or "s" alone. Temperatures and "a few minutes" are left alone.
+- **In cook mode:** each time is marked in its step, with a button under the step. A tap sets a timer in a tray above the bottom bar, **not running yet**: − and + (a minute, or 10 seconds for times under two minutes) before it starts or while it runs, Start, Pause, Resume, and × to take it away. A range starts at its short end, and its label keeps the whole range ("Step 4 · 10-12 minutes"). One timer per time in a step: a second tap brings back the one set. Several can run at once.
 - **Keeping time:** a running timer holds the moment it ends, not a count of ticks, so it's right after the page has been asleep.
 - **When it's done:** beeps made by the browser (Web Audio, no sound file), a buzz where the phone allows it (not on iPhones), the clock blinks (still, with reduced motion), and screen readers hear "Time's up". It rings until Stop, for two minutes at most. Browsers only allow sound after a tap, so Start gets it ready.
 - **Colors:** celery, like the ticks and the cook's notes (D13): help while cooking, nothing to change the recipe. The time in the step, its button, Start and a running clock are celery. Time's up turns the timer carrot, because it needs attention, which is not "all good".
 - **On the screen only:** like the ticks, nothing about timers is saved. Leaving cook mode with a timer set asks first ("Leave cook mode? Your timers will stop.").
 - **Consequences:** a phone that's locked, or with Mirepoix in the background, can't ring until it's back; cook mode keeps the screen on (D18), which makes that rare. An iPhone's silent switch may mute the beeps. No notifications: they'd need a permission prompt and the service worker, for little gain while the screen is on.
 
-## D25. Timers wait for a later release
+## D25. Timers taken out of PWA
 
 **Accepted** · 2026-11-30
 
-- **Context:** timers from steps (D24) don't work well in a browser. Phones and browsers decide for themselves when to stop a page's work in the background (a locked screen, another app in front, saving battery), and Mirepoix can't stop them. A timer that may not ring is worse than none.
-- **Decision:** timers leave cook mode, with everything that served them: the times marked in steps, their buttons, the tray, the beeps and the question when leaving. The code is in git history (before this change), ready to come back.
-- **On the website (D20):** Cook no longer lists timers, the tablet's cook mode is taken again without one, and the timeline shows Timers as Later, beside the other later plans: apps in the App Store for iPhone and iPad and in Google Play for Android, syncing and sharing through iCloud, Google Drive, Dropbox and others, and more languages.
+- **Context:** timers from steps (D24) don't work well in a browser. Phones and browsers decide for themselves when to stop a page's work in the background (a locked screen, another app in front, saving battery), and Mirepoix can't control that. A timer that may not ring is worse than none.
+- **Decision:** timers leave cook mode for now, along with the times marked in steps, the timer buttons, the tray, the beeps and the question when leaving. The code is in git history (before this change), ready to come back.
+- **On the website:** Cook more should not mention timers, screenshots should not show timers, and the timeline can show Timers as a feature to be released later.
 - **Consequences:** leaving cook mode asks only about a half-written note. Timers will likely come with the native apps, which can ring reliably.
