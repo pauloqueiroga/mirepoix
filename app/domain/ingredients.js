@@ -22,7 +22,9 @@ const CONNECTORS = new Set(['of', 'de', 'do', 'da', 'dos', 'das']);
 const ONE = new Set(['a', 'an', 'one', 'um', 'uma']);
 const HALF = new Set(['half', 'meia', 'meio']);
 const APPROXIMATELY = /^(about|approx\.?|approximately|around|roughly|aprox\.?|aproximadamente|cerca de)\s+/iu;
-const TRAILING_NOTE = /\s+(to taste|as needed|if needed|optional|for serving|to serve|for garnish|a gosto|à gosto|q\.?\s?b\.?|o quanto baste|quanto baste|opcional|para servir|para decorar)$/iu;
+const NOTE_WORDS = String.raw`(to taste|as needed|if needed|optional|for serving|to serve|for garnish|a gosto|à gosto|q\.?\s?b\.?|o quanto baste|quanto baste|opcional|para servir|para decorar)`;
+const TRAILING_NOTE = new RegExp(String.raw`\s+${NOTE_WORDS}$`, 'iu');
+const ONLY_NOTE = new RegExp(`^${NOTE_WORDS}$`, 'iu');
 const FIRST_COMMA = /(?<!\d),|,(?!\d)/u;
 // Between two measures of the same thing (R5.1): "2 cups / 437 g", "2 xícaras ou 437 g".
 const OR = new Set(['or', 'ou', '/']);
@@ -141,6 +143,28 @@ export function parseIngredient(line, lang, units = []) {
 
   const note = [lead, ...notes, trailing, afterComma].filter(Boolean).join(', ');
   return { ingredient: { quantity, unit, name, note, alternatives }, doubts };
+}
+
+/**
+ * A line without the bullet or checkbox it came with ("- 2 eggs", "▢ 1 cup flour").
+ * @param {string} line
+ */
+export function unbulleted(line) {
+  return line.trim().replace(BULLETS, '');
+}
+
+/**
+ * Whether a line reads as an ingredient on its own, with no heading to say so
+ * (R4.2): a name with an amount or a unit ("2 eggs", "pitada de sal"), or with
+ * a note like "to taste".
+ * @param {string} line
+ * @param {Lang} lang
+ * @param {readonly string[]} [units] the cook's own units (R5.2)
+ */
+export function readsAsIngredient(line, lang, units = []) {
+  const { ingredient, doubts } = parseIngredient(line, lang, units);
+  if (!ingredient.name || doubts.some((doubt) => doubt.code === 'unclear-quantity' || doubt.code === 'unclear-override')) return false;
+  return Boolean(ingredient.quantity) || ingredient.note.split(', ').some((note) => ONLY_NOTE.test(note));
 }
 
 /**

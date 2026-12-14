@@ -34,6 +34,7 @@ const SHELL = [
   'domain/fingerprint.js',
   'domain/ingredients.js',
   'domain/markdown.js',
+  'domain/paste.js',
   'domain/quantity.js',
   'domain/recipe.js',
   'domain/scale.js',

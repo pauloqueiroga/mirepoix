@@ -1,0 +1,22 @@
+Ingredients:
+For the dough:
+2 cups flour
+1 tsp salt
+Salt and pepper
+3/4 cup warm water
+Mix the flour and the salt, then the water, until it comes together.
+Knead for 10 minutes.
+Rest, covered, for an hour.
+===== goes to =====
+[ingredients]
+For the dough:
+2 cups flour
+1 tsp salt
+Salt and pepper
+3/4 cup warm water
+[preparation]
+Mix the flour and the salt, then the water, until it comes together.
+
+Knead for 10 minutes.
+
+Rest, covered, for an hour.

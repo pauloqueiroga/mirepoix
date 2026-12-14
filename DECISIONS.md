@@ -122,6 +122,7 @@ To change a decision, add a new entry and mark the old one **Superseded by Dn**.
 - Each recipe has a language (`en` or `pt`), which picks the vocabulary for parsing and display. The UI itself is in English. **Superseded in part by D15:** the screens are in English or Portuguese.
 - Parser cases live in fixture files. They grow with every real-world line that surprised us.
 - **Extended by D21:** more ways to write equivalents, and units of your own.
+- **Extended by D26:** a whole recipe, or any chunk of one, pasted into one box and sorted into the sections.
 
 ## D10. Reading never edits; editing is deliberate
 
@@ -319,3 +320,18 @@ How D4-D7 came out in code (`app/store/`), and the choices made on the way.
 - **Decision:** timers leave cook mode for now, along with the times marked in steps, the timer buttons, the tray, the beeps and the question when leaving. The code is in git history (before this change), ready to come back.
 - **On the website:** Cook more should not mention timers, screenshots should not show timers, and the timeline can show Timers as a feature to be released later.
 - **Consequences:** leaving cook mode asks only about a half-written note. Timers will likely come with the native apps, which can ring reliably.
+
+## D26. Smart paste (R4)
+
+**Proposed** · 2026-12-14 (the screens come with R4's second step)
+
+- **Context:** "I might paste sections or chunks at a time, and not always the full recipe in the same format" (USER-MIND). Until now each section had its own box, so a whole recipe had to be cut up by hand.
+- **One more box, in the editor:** "Paste a recipe", for new recipes and ones being edited, with a choice of where it goes: *Find the sections* (the default), or Ingredients, Preparation, Variations or Notes (R4.3). A line says what was found, and **Add to the recipe** puts it in the usual boxes, at the end of what's there. Nothing is saved until Save, and Cancel throws it all away (D10). The recipe screen stays read-only. Pasting straight into a section's box works as before, without any sorting: guessing behind the cook's back is what D9 rules out.
+- **Only sorting:** `domain/paste.js` decides which box each piece of text goes to. The boxes' own readers still read it, so pasted lines show in "How Mirepoix reads it", flagged when doubtful, like typed ones.
+- **Headings** (R4.1), in either language whatever the recipe's, ignoring case and accents, with or without ":", "#" or "**": Ingredients/Ingredientes; Preparation, Method, Directions, Instructions, Steps/Modo de preparo, Modo de fazer, Preparo, Preparação; Variations/Variações; Notes, Tips, Cook's notes/Notas, Dicas, Observações, Obs, Notas de cozinha. A heading can say what its part is for, and that becomes the group: "Ingredientes da massa" and "Modo de preparo da massa" start a "Massa" group. "Note: keeps a week" is one note, and the lines after it go on where they were. Any other "Something:" line stays a group heading where it is, as in the boxes. The recipe's language is never changed by a paste.
+- **Before the first heading:** a short first line set apart from the rest (a blank line, a heading, an ingredient) or a Markdown title is the title. "Makes 24", "Yield: 2 loaves", "Serves 4", "Porções: 6" and "Rende 30 unidades" fill Makes, "Source:", "Fonte:" or "Adapted from" the source, and "Tags:"/"Etiquetas:" the tags. Title, source and Makes are only filled when empty; new tags join the ones there.
+- **Text under no heading** (R4.2): the first run of ingredient-looking lines (an amount or a unit, or "to taste"; short lines with no amount among them or right under them) goes to Ingredients. Text before it goes to Notes (an introduction); text after it goes to Preparation, or to Notes when the paste has a Preparation heading of its own. Under an Ingredients heading with no Preparation heading, the steps start at the first numbered line or sentence that doesn't read as an ingredient.
+- **Steps** split as the Preparation box splits them, and also on "Step 1"/"Passo 1", even on a line of their own. Each part is split on its own, then steps and items are written out again, the box's old ones with them, so the box reads the same however each part was written.
+- **Mirepoix's own Markdown** (D23) pastes back into an empty recipe as the same recipe. Cook's notes can only be written in cook mode (D18), so pasted ones become Notes, with their dates.
+- **Fixtures:** real pastes live in `test/fixtures/paste/`, each with where its parts go, and grow with every paste that surprised us, like the ingredient lines (D9).
+- **Consequences:** sorting by how lines read can be wrong ("Mix well" under the ingredients reads as one with no amount); what it did is in plain sight in the boxes, before saving. A source written on its own line, with no "Source:", goes to Notes. Adding steps to a box writes its steps out again, one paragraph each.

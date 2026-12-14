@@ -10,11 +10,7 @@ Items have IDs (e.g. `R1.5`) so that commits, tests and decisions can refer to t
 
 ### Planned releases, in order
 
-**R4 · Smart paste.**
-
-- **R4.1 Whole-recipe paste.** One box. Sections are found by their headings in English or Portuguese (Ingredients/Ingredientes, Preparation/Method/Modo de preparo, Variations/Variações, Notes/Notas/Dicas).
-- **R4.2 Steps and stray ingredients.** Split steps on numbered lines and paragraphs, and spot ingredient-looking lines that have no heading.
-- **R4.3 Paste into an existing recipe.** The pasted text is appended to the section you choose.
+(nothing planned right now)
 
 ### Later
 
@@ -40,4 +36,9 @@ Every item ends with something you can do in the running app (`npm run dev`), no
 
 ## In Progress
 
-(nothing right now)
+**R4 · Smart paste (D26).** On `feature/smartpaste`. Version 0.7.0. Sorting a paste is in `domain/paste.js`, with its tests; the screens are next.
+
+- **R4.1 Whole-recipe paste.** In the editor, open Paste a recipe and paste a whole recipe from a site, with its headings in English or Portuguese (Ingredients/Ingredientes, Preparation/Method/Modo de preparo, Variations/Variações, Notes/Notas/Dicas). Add to the recipe: the title, Makes and every section land in their boxes, ready to check and save.
+- **R4.2 Steps and stray ingredients.** Paste a few ingredient lines and then the steps, with no headings: the ingredients go to Ingredients and the steps to Preparation, split on numbers ("1.", "Step 1") and paragraphs.
+- **R4.3 Paste into an existing recipe.** Edit a recipe, choose Notes (or any section) under Paste a recipe, paste and add: the text is added at the end of that section, and the rest of the recipe stays as it was.
+- **W1.9 The website catches up with R4 (D20).** Smart paste is Here on the timeline, with nothing Next, and Capture shows a whole recipe pasted in one go. Open http://localhost:5173/about/ with `npm run dev`.

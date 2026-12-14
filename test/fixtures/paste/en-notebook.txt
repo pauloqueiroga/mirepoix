@@ -1,0 +1,27 @@
+Sunday pancakes
+1 1/2 cups flour
+2 tbsp sugar
+1 tsp baking powder
+a pinch of salt
+1 1/4 cups milk
+1 egg
+butter for the pan
+Whisk the dry things together.
+Beat in the milk and the egg
+Cook on a hot buttered pan, flipping once.
+===== goes to =====
+title: Sunday pancakes
+[ingredients]
+1 1/2 cups flour
+2 tbsp sugar
+1 tsp baking powder
+a pinch of salt
+1 1/4 cups milk
+1 egg
+butter for the pan
+[preparation]
+Whisk the dry things together.
+
+Beat in the milk and the egg
+
+Cook on a hot buttered pan, flipping once.

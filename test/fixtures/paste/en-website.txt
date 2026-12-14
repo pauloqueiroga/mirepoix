@@ -1,0 +1,50 @@
+Brown Butter Chocolate Chip Cookies
+
+These are the best cookies you'll ever make. Trust me.
+
+Adapted from The Flour Diaries
+Prep time: 15 minutes
+Yield: 24 cookies
+
+INGREDIENTS
+1 cup (227 g) unsalted butter
+1 1/2 cups packed light brown sugar
+2 large eggs
+2 1/4 cups flour or 280 g
+Flaky salt, for serving
+
+INSTRUCTIONS
+Step 1
+Brown the butter until it smells nutty.
+Step 2
+Beat in the sugar, then the eggs.
+Note: don't skip the browning.
+Step 3
+Fold in the flour and bake 10-12 minutes.
+
+NOTES
+Dough keeps 3 days in the fridge.
+===== goes to =====
+title: Brown Butter Chocolate Chip Cookies
+source: The Flour Diaries
+makes: 24 cookies
+[ingredients]
+1 cup (227 g) unsalted butter
+1 1/2 cups packed light brown sugar
+2 large eggs
+2 1/4 cups flour or 280 g
+Flaky salt, for serving
+[preparation]
+Brown the butter until it smells nutty.
+
+Beat in the sugar, then the eggs.
+
+Fold in the flour and bake 10-12 minutes.
+[notes]
+These are the best cookies you'll ever make. Trust me.
+
+Prep time: 15 minutes
+
+don't skip the browning.
+
+Dough keeps 3 days in the fridge.

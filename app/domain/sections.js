@@ -4,13 +4,18 @@
 /** @typedef {import('./recipe.js').StepGroup} StepGroup */
 /** @typedef {{ kind: 'heading' | 'item', text: string }} Block */
 
-const MARKER = /^(?:\d+[.)]|[-–—•*·▪◦‣⁃])\s+/u;
+// A step's number: "1.", "2)", "Step 3", "Passo 4:". Sites often put "Step 1"
+// on a line of its own, the step under it (R4.2).
+const NUMBER = String.raw`(?:step|passo|etapa)\s*\d+\s*[.:)\-–—]?|\d+[.)]`;
+const NUMBERED = new RegExp(`^(?:${NUMBER})(?:\\s+|$)`, 'iu');
+const MARKER = new RegExp(`^(?:${NUMBER}|[-–—•*·▪◦‣⁃])(?:\\s+|$)`, 'iu');
 const HEADING_MAX_WORDS = 6;
 
 /**
  * Splits text into blocks, whichever way it was written:
- * - numbered or bulleted ("1.", "2)", "-", "•"): each marker starts an item,
- *   and unmarked lines continue it (text pasted from a PDF keeps its wraps);
+ * - numbered or bulleted ("1.", "2)", "Step 3", "-", "•"): each marker starts
+ *   an item, and unmarked lines continue it (text pasted from a PDF keeps its
+ *   wraps, and a marker on a line of its own takes the lines under it);
  * - with blank lines: each paragraph is an item, its lines joined;
  * - otherwise: every line is an item.
  * Markers are dropped; Mirepoix numbers steps itself.
@@ -40,11 +45,11 @@ export function splitBlocks(text, { headings }) {
     }
     const previous = blocks.at(-1);
     const startsItem = marked ? MARKER.test(line) || !continues : !paragraphs || !continues;
-    if (!startsItem && previous) previous.text += ` ${line}`;
+    if (!startsItem && previous) previous.text = `${previous.text} ${line}`.trim();
     else blocks.push({ kind: 'item', text: line.replace(MARKER, '') });
     continues = true;
   }
-  return blocks;
+  return blocks.filter((block) => block.text);
 }
 
 /**
@@ -94,6 +99,14 @@ export function renderSteps(groups) {
  */
 export function renderItems(items) {
   return items.join('\n\n');
+}
+
+/**
+ * Whether a line starts with a step's number ("1.", "Step 2", "Passo 3:").
+ * @param {string} line
+ */
+export function isNumbered(line) {
+  return NUMBERED.test(line.trim());
 }
 
 /** @param {string} line */
