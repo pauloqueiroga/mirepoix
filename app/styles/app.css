@@ -1562,3 +1562,53 @@ input.mono {
 
 /* Disabled until there's a note to save: nothing is busy. */
 .sheet-actions .button:disabled { cursor: default; }
+
+/* Paste a whole recipe (R4, D26): one box, added to the boxes below. */
+
+.paste-body {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.paste-body > .hint { margin: 0; }
+
+.more .paste-body textarea {
+  min-height: 9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.paste-into .tag-picker { clear: both; }
+
+/* Radio buttons as tags, the whole tag a tap target, like the language switch. */
+.paste-into .tag { position: relative; }
+
+.paste-into .tag input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.paste-into .tag input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.paste-into .tag input:focus-visible + span {
+  outline: 2px solid var(--carrot);
+  outline-offset: 2px;
+}
+
+.paste-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.paste-actions .hint { margin: 0; }

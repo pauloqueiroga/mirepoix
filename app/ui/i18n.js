@@ -6,6 +6,7 @@
 /** @typedef {import('../domain/recipe.js').Lang} Lang */
 /** @typedef {import('../domain/ingredients.js').DoubtCode} DoubtCode */
 /** @typedef {import('../domain/draft.js').Problem} Problem */
+/** @typedef {import('../domain/paste.js').Added} Added */
 /** @typedef {import('../domain/backup.js').ExportError} ExportError */
 /** @typedef {import('../store/sync.js').SyncProblem} SyncProblem */
 /** @typedef {{ added: number, updated: number, unchanged: number, skipped: number }} ImportResult */
@@ -132,6 +133,25 @@ const en = {
   count: 'count',
   stepCount: (/** @type {number} */ steps, /** @type {number} */ groups) =>
     `${steps} ${steps === 1 ? 'step' : 'steps'}${groups > 1 ? ` in ${groups} groups` : ''}`,
+  // Smart paste (R4, D26)
+  pasteRecipe: 'Paste a whole recipe',
+  pasteMore: 'Paste more into this recipe',
+  pasteHint: 'Paste a recipe, or any part of it. Mirepoix finds the sections by their headings, in English or Portuguese, and adds them to the end of the boxes below.',
+  pasteBox: 'Text to paste',
+  pasteInto: 'Goes to',
+  pasteFind: 'Find the sections',
+  pasteAdd: 'Add to the recipe',
+  /** What adding the paste would do, or did. @param {Added} added */
+  pasteAdds: (added) => {
+    const n = (/** @type {number} */ count, /** @type {string} */ one, /** @type {string} */ many) => count > 0 && `${count} ${count === 1 ? one : many}`;
+    const parts = [
+      added.title && 'the title', added.source && 'the source', added.yield && 'Makes',
+      n(added.tags, 'tag', 'tags'), n(added.ingredients, 'ingredient', 'ingredients'), n(added.steps, 'step', 'steps'),
+      n(added.variations, 'variation', 'variations'), n(added.notes, 'note', 'notes'),
+    ].filter((part) => typeof part === 'string');
+    return parts.length > 0 ? `Adds ${new Intl.ListFormat('en', { type: 'conjunction' }).format(parts)}.` : 'Nothing new to add yet.';
+  },
+  pasteAdded: 'Added. Check the boxes below, then save.',
   discardChanges: 'Discard your changes?',
   discardRecipe: 'Discard this recipe?',
   couldntSave: (/** @type {string} */ reason) => `Couldn’t save this recipe: ${reason}`,
@@ -393,6 +413,23 @@ const pt = {
   noName: 'sem nome',
   count: 'unidade',
   stepCount: (steps, groups) => `${steps} ${steps === 1 ? 'passo' : 'passos'}${groups > 1 ? ` em ${groups} grupos` : ''}`,
+  pasteRecipe: 'Colar uma receita inteira',
+  pasteMore: 'Colar mais nesta receita',
+  pasteHint: 'Cole uma receita, ou qualquer parte dela. O Mirepoix encontra as seções pelos títulos, em português ou em inglês, e acrescenta tudo ao fim das caixas abaixo.',
+  pasteBox: 'Texto para colar',
+  pasteInto: 'Vai para',
+  pasteFind: 'Encontrar as seções',
+  pasteAdd: 'Acrescentar à receita',
+  pasteAdds: (added) => {
+    const n = (/** @type {number} */ count, /** @type {string} */ one, /** @type {string} */ many) => count > 0 && `${count} ${count === 1 ? one : many}`;
+    const parts = [
+      added.title && 'o título', added.source && 'a fonte', added.yield && 'o rendimento',
+      n(added.tags, 'etiqueta', 'etiquetas'), n(added.ingredients, 'ingrediente', 'ingredientes'), n(added.steps, 'passo', 'passos'),
+      n(added.variations, 'variação', 'variações'), n(added.notes, 'nota', 'notas'),
+    ].filter((part) => typeof part === 'string');
+    return parts.length > 0 ? `Acrescenta ${new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(parts)}.` : 'Nada de novo para acrescentar ainda.';
+  },
+  pasteAdded: 'Pronto. Confira as caixas abaixo e salve.',
   discardChanges: 'Descartar suas alterações?',
   discardRecipe: 'Descartar esta receita?',
   couldntSave: (reason) => `Não foi possível salvar esta receita: ${reason}`,

@@ -19,9 +19,9 @@ test('a whole recipe: source, makes, steps, variations and notes', async ({ page
   await page.getByRole('radio', { name: 'Português' }).check();
   await page.getByLabel('Source').fill('Family notebook');
   await page.getByLabel('Makes').fill('30 pieces');
-  await page.getByLabel(/^Ingredients/).fill('500 g de polvilho azedo\n2 ovos');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('500 g de polvilho azedo\n2 ovos');
 
-  const preparation = page.getByLabel('Preparation', { exact: true });
+  const preparation = page.getByRole('textbox', { name: 'Preparation', exact: true });
   await expect(page.getByText('One step per line, blank lines between steps, or numbered steps.')).toBeVisible();
   await preparation.fill('1. Ferva o leite, o óleo\ne o sal.\n2. Escalde o polvilho.\n3. Asse a 180 °C por 25 minutos.');
   const stepsPreview = page.getByRole('region', { name: 'How Mirepoix reads the preparation' });
@@ -32,10 +32,10 @@ test('a whole recipe: source, makes, steps, variations and notes', async ({ page
     'Asse a 180 °C por 25 minutos.',
   ]);
 
-  await page.getByText('Variations').click();
-  await page.getByLabel('Variations').fill('- Use queijo canastra.\n- Recheie com goiabada.');
-  await page.getByText('Notes', { exact: true }).click();
-  await page.getByLabel('Notes').fill('Congela bem, crus.');
+  await page.locator('summary', { hasText: 'Variations' }).click();
+  await page.getByRole('textbox', { name: 'Variations' }).fill('- Use queijo canastra.\n- Recheie com goiabada.');
+  await page.locator('summary', { hasText: 'Notes' }).click();
+  await page.getByRole('textbox', { name: 'Notes' }).fill('Congela bem, crus.');
   await page.getByRole('button', { name: 'Save' }).click();
 
   await page.getByRole('link', { name: /Pão de queijo/ }).click();
@@ -53,7 +53,7 @@ test('a whole recipe: source, makes, steps, variations and notes', async ({ page
 test('steps are numbered straight through their groups', async ({ page }) => {
   await page.goto('/#/new');
   await page.getByLabel('Title').fill('Torta');
-  await page.getByLabel('Preparation', { exact: true }).fill('Massa:\nMisture a farinha.\nDescanse 30 minutos.\nRecheio:\nCozinhe o frango.');
+  await page.getByRole('textbox', { name: 'Preparation', exact: true }).fill('Massa:\nMisture a farinha.\nDescanse 30 minutos.\nRecheio:\nCozinhe o frango.');
   const stepsPreview = page.getByRole('region', { name: 'How Mirepoix reads the preparation' });
   await expect(stepsPreview.getByText('3 steps in 2 groups')).toBeVisible();
   await expect(stepsPreview.getByRole('heading', { name: 'Recheio' })).toBeVisible();
@@ -69,8 +69,8 @@ test('steps are numbered straight through their groups', async ({ page }) => {
 
 test('the preparation preview sits beside its box on a wide screen, and under it on a phone', async ({ page }) => {
   await page.goto('/#/new');
-  await page.getByLabel('Preparation', { exact: true }).fill('Mix.\nBake.');
-  const box = await page.getByLabel('Preparation', { exact: true }).boundingBox();
+  await page.getByRole('textbox', { name: 'Preparation', exact: true }).fill('Mix.\nBake.');
+  const box = await page.getByRole('textbox', { name: 'Preparation', exact: true }).boundingBox();
   const preview = await page.getByRole('region', { name: 'How Mirepoix reads the preparation' }).boundingBox();
   expect(box && preview).toBeTruthy();
   if (!box || !preview) return;
@@ -82,7 +82,7 @@ test('the preparation preview sits beside its box on a wide screen, and under it
 test('parts a recipe does not have stay out of the way', async ({ page }) => {
   await page.goto('/#/new');
   await page.getByLabel('Title').fill('Just ingredients');
-  await page.getByLabel(/^Ingredients/).fill('2 eggs');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('2 eggs');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByRole('link', { name: 'Just ingredients' }).click();
 

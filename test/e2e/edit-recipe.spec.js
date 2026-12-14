@@ -28,10 +28,10 @@ async function addPaoDeQueijo(page) {
   await page.getByLabel('Title').fill('Pão de queijo');
   await page.getByRole('radio', { name: 'Português' }).check();
   await page.getByLabel('Source').fill('Family notebook');
-  await page.getByLabel(/^Ingredients/).fill('Massa:\n500 g de polvilho azedo\n2 xícaras (200 g) de queijo meia-cura ralado\n3 | | ovos de codorna\nsal a gosto');
-  await page.getByLabel('Preparation', { exact: true }).fill('Ferva o leite.\n\nEscalde o polvilho.');
-  await page.getByText('Notes', { exact: true }).click();
-  await page.getByLabel('Notes').fill('Congela bem.');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('Massa:\n500 g de polvilho azedo\n2 xícaras (200 g) de queijo meia-cura ralado\n3 | | ovos de codorna\nsal a gosto');
+  await page.getByRole('textbox', { name: 'Preparation', exact: true }).fill('Ferva o leite.\n\nEscalde o polvilho.');
+  await page.locator('summary', { hasText: 'Notes' }).click();
+  await page.getByRole('textbox', { name: 'Notes' }).fill('Congela bem.');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByRole('link', { name: /Pão de queijo/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Pão de queijo' })).toBeVisible();
@@ -45,16 +45,16 @@ test('Edit opens the recipe in the editor, filled in, and saving shows the chang
   await expect(page.getByLabel('Title')).toHaveValue('Pão de queijo');
   await expect(page.getByRole('radio', { name: 'Português' })).toBeChecked();
   await expect(page.getByLabel('Source')).toHaveValue('Family notebook');
-  await expect(page.getByLabel(/^Ingredients/)).toHaveValue(
+  await expect(page.getByRole('textbox', { name: /^Ingredients/ })).toHaveValue(
     'Massa:\n500 g de polvilho azedo\n2 xícaras (200 g) de queijo meia-cura ralado\n3 |  | ovos de codorna\nsal, a gosto');
-  await expect(page.getByLabel('Notes')).toHaveValue('Congela bem.');
+  await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue('Congela bem.');
   const preview = page.getByRole('region', { name: 'How Mirepoix reads the ingredients' });
   await expect(preview.getByRole('row').filter({ hasText: 'polvilho azedo' }).getByRole('cell')).toHaveText(['500', 'g', 'polvilho azedo']);
   await expect(page.getByRole('region', { name: 'How Mirepoix reads the preparation' }).getByRole('listitem'))
     .toHaveText(['Ferva o leite.', 'Escalde o polvilho.']);
 
   await page.getByLabel('Title').fill('Pão de queijo mineiro');
-  await page.getByLabel(/^Ingredients/).fill('Massa:\n1 kg de polvilho azedo');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('Massa:\n1 kg de polvilho azedo');
   await page.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pão de queijo mineiro' })).toBeVisible();

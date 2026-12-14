@@ -33,7 +33,7 @@ test('a recipe added in the editor opens from the list, ready to read', async ({
   await page.goto('/#/new');
   await page.getByLabel('Title').fill('Pão de queijo');
   await page.getByRole('radio', { name: 'Português' }).check();
-  await page.getByLabel(/^Ingredients/).fill([
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill([
     'Massa:',
     '500 g de polvilho azedo',
     'pitada de sal',

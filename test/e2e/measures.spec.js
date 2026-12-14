@@ -23,7 +23,7 @@ async function startRecipe(page, { title, pt = false, ingredients }) {
   await page.goto('/#/new');
   await page.getByLabel('Title').fill(title);
   if (pt) await page.getByRole('radio', { name: 'Português' }).check();
-  await page.getByLabel(/^Ingredients/).fill(ingredients);
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill(ingredients);
   return page.getByRole('region', { name: 'How Mirepoix reads the ingredients' });
 }
 

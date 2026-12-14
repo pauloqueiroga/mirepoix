@@ -1,5 +1,6 @@
 import { draftOf, readDraft } from '../../domain/draft.js';
 import { displayAmount, parseIngredientList } from '../../domain/ingredients.js';
+import { addPaste } from '../../domain/paste.js';
 import { displayQuantity } from '../../domain/quantity.js';
 import { parseSteps } from '../../domain/sections.js';
 import { parseTags, renderTags, sameTag } from '../../domain/tags.js';
@@ -13,11 +14,13 @@ import { stepGroups } from './recipe.js';
 /** @typedef {import('../../domain/recipe.js').Ingredient} Ingredient */
 /** @typedef {import('../../domain/ingredients.js').ListLine} ListLine */
 /** @typedef {Required<import('../../domain/draft.js').Draft>} Draft */
+/** @typedef {import('../../domain/paste.js').Into} Into */
 /** @typedef {'saved' | 'cancelled' | 'deleted'} Outcome */
 
 /**
  * The screen for adding a recipe (R1.6, R1.8) or changing one (R1.9): paste or
- * type each part, watch Mirepoix read it, then save.
+ * type each part, or paste a whole recipe and add it to the parts (R4, D26),
+ * watch Mirepoix read it, then save.
  * @param {{
  *   lang: Lang,
  *   recipe?: Recipe,
@@ -63,6 +66,19 @@ export function editorView({ lang, recipe, tags: known = [], units = [], save, r
   const preparation = h('textarea', { id: 'preparation', rows: '8' });
   const variations = h('textarea', { id: 'variations', rows: '3', 'aria-label': t.variations });
   const notes = h('textarea', { id: 'notes', rows: '3', 'aria-label': t.notes });
+  const moreVariations = h('details', { class: 'more', open: Boolean(initial.variations) }, h('summary', null, t.variations), variations);
+  const moreNotes = h('details', { class: 'more', open: Boolean(initial.notes) }, h('summary', null, t.notes), notes);
+  // Smart paste (R4, D26): a whole recipe, or any part of it, added to the boxes below.
+  const pasteText = h('textarea', { id: 'paste', rows: '8', 'aria-label': t.pasteBox });
+  /** @param {Into} value @param {string} label */
+  const into = (value, label) =>
+    h('label', { class: 'tag' }, h('input', { type: 'radio', name: 'paste-into', value, checked: value === 'find' }), h('span', null, label));
+  const pasteInto = h('fieldset', { class: 'field paste-into' },
+    h('legend', null, t.pasteInto),
+    h('div', { class: 'tag-picker' },
+      into('find', t.pasteFind), into('ingredients', t.ingredients), into('preparation', t.preparation),
+      into('variations', t.variations), into('notes', t.notes)));
+  const pasteStatus = h('p', { class: 'hint', role: 'status' });
   const alert = h('p', { class: 'alert', role: 'alert', hidden: true });
   const preview = h('section', { class: 'preview', 'aria-label': t.readsIngredients });
   const stepsPreview = h('section', { class: 'preview steps-preview', 'aria-label': t.readsPreparation });
@@ -90,7 +106,7 @@ export function editorView({ lang, recipe, tags: known = [], units = [], save, r
   });
   const changed = () => {
     const now = draft();
-    return Object.entries(initial).some(([key, value]) => now[/** @type {keyof Draft} */ (key)] !== value);
+    return Boolean(pasteText.value.trim()) || Object.entries(initial).some(([key, value]) => now[/** @type {keyof Draft} */ (key)] !== value);
   };
   leaving.unsaved = changed;
   /** @param {Outcome} outcome */
@@ -116,6 +132,36 @@ export function editorView({ lang, recipe, tags: known = [], units = [], save, r
   };
   const refreshSteps = () => {
     stepsPreview.replaceChildren(...stepsPreviewContent(parseSteps(preparation.value), chosenLang()));
+  };
+  const pasting = () => addPaste(draft(), pasteText.value, {
+    units,
+    into: /** @type {Into} */ (/** @type {HTMLInputElement | null} */ (pasteInto.querySelector('input:checked'))?.value ?? 'find'),
+  });
+  // Says what adding would do, as the paste, the choice or the boxes change.
+  const refreshPaste = () => {
+    pasteStatus.textContent = pasteText.value.trim() ? t.pasteAdds(pasting().added) : '';
+  };
+  const addPasted = () => {
+    if (!pasteText.value.trim()) {
+      pasteText.focus();
+      return;
+    }
+    const { draft: next } = pasting();
+    title.value = next.title;
+    source.value = next.source;
+    makes.value = next.yield;
+    tags.value = next.tags;
+    ingredients.value = next.ingredients;
+    preparation.value = next.preparation;
+    variations.value = next.variations;
+    notes.value = next.notes;
+    moreVariations.open ||= Boolean(next.variations);
+    moreNotes.open ||= Boolean(next.notes);
+    pasteText.value = '';
+    refreshIngredients();
+    refreshSteps();
+    refreshTags();
+    pasteStatus.textContent = t.pasteAdded;
   };
   const cancel = () => {
     if (!changed() || confirm(recipe ? t.discardChanges : t.discardRecipe)) done('cancelled');
@@ -151,13 +197,22 @@ export function editorView({ lang, recipe, tags: known = [], units = [], save, r
   refreshTags();
 
   return [
-    h('form', { class: 'screen', novalidate: true, onsubmit: submit },
+    h('form', { class: 'screen', novalidate: true, onsubmit: submit, oninput: refreshPaste, onchange: refreshPaste },
       h('header', { class: 'bar' },
         h('button', { type: 'button', class: 'button quiet', onclick: cancel }, t.cancel),
         h('h1', { class: 'bar-title' }, recipe ? t.editRecipe : t.newRecipe),
         h('button', { type: 'submit', class: 'button primary' }, t.save)),
       h('main', { class: 'page editor' },
         alert,
+        h('details', { class: 'more paste' },
+          h('summary', null, recipe ? t.pasteMore : t.pasteRecipe),
+          h('div', { class: 'paste-body' },
+            h('p', { class: 'hint' }, t.pasteHint),
+            pasteText,
+            pasteInto,
+            h('div', { class: 'paste-actions' },
+              h('button', { type: 'button', class: 'button secondary', onclick: addPasted }, t.pasteAdd),
+              pasteStatus))),
         h('div', { class: 'fields' },
           h('div', { class: 'field' }, h('label', { for: 'title' }, t.title), title),
           language),
@@ -181,8 +236,8 @@ export function editorView({ lang, recipe, tags: known = [], units = [], save, r
             h('p', { class: 'hint' }, t.preparationHint)),
           stepsPreview,
           h('div', { class: 'more-boxes' },
-            h('details', { class: 'more', open: Boolean(initial.variations) }, h('summary', null, t.variations), variations),
-            h('details', { class: 'more', open: Boolean(initial.notes) }, h('summary', null, t.notes), notes))),
+            moreVariations,
+            moreNotes)),
         recipe && remove && h('div', { class: 'danger-zone' },
           h('button', { type: 'button', class: 'button danger', onclick: deleteRecipe }, t.deleteRecipe)))),
   ];

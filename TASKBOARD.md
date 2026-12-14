@@ -36,7 +36,7 @@ Every item ends with something you can do in the running app (`npm run dev`), no
 
 ## In Progress
 
-**R4 · Smart paste (D26).** On `feature/smartpaste`. Version 0.7.0. Sorting a paste is in `domain/paste.js`, with its tests; the screens are next.
+**R4 · Smart paste (D26).** On `feature/smartpaste`. Version 0.7.0. Sorting a paste (`domain/paste.js`) and the editor's Paste box are in, with their tests; the website and the release are next.
 
 - **R4.1 Whole-recipe paste.** In the editor, open Paste a recipe and paste a whole recipe from a site, with its headings in English or Portuguese (Ingredients/Ingredientes, Preparation/Method/Modo de preparo, Variations/Variações, Notes/Notas/Dicas). Add to the recipe: the title, Makes and every section land in their boxes, ready to check and save.
 - **R4.2 Steps and stray ingredients.** Paste a few ingredient lines and then the steps, with no headings: the ingredients go to Ingredients and the steps to Preparation, split on numbers ("1.", "Step 1") and paragraphs.
