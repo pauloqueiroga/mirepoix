@@ -21,7 +21,7 @@ Every release is usable on its own; each one adds to the last.
 | **R2 · Every device** | The same recipes everywhere, synced end-to-end encrypted through a private GitHub repository. Everyone's R1 recipes merge into one shared recipe box. |
 | **R3 · Cook mode** | Big type, the screen stays on, tick off ingredients and steps, and add dated notes without touching the recipe. Notes from different devices merge. Tags, to find recipes by what they are ("sobremesa", "weeknight"). |
 | **R5 · Your measures** | More ways to write equivalents ("2 cups / 437 g", "2 xícaras ou 437 g"), and your own units, known once a recipe uses them. While cooking, scale the recipe (×½, ×2, "makes 36"). Save a recipe, or all of them, as Markdown to read anywhere. |
-| **R4 · Smart paste** | Paste a whole recipe (or any chunk) in one go, and Mirepoix finds the sections. Next. |
+| **R4 · Smart paste** | Paste a whole recipe, or any chunk of it, into one box: Mirepoix finds the title, Makes and the sections by their headings in English or Portuguese, and tells ingredients from steps when there are none. Pasted into a recipe you already have, it goes to the end of the section you pick. |
 | **Later** | Timers from the steps that ring even with the screen asleep (D25), apps in the App Store for iPhone and iPad and in Google Play for Android, syncing and sharing through iCloud, Google Drive, Dropbox and others, and more languages. |
 
 ## Principles
@@ -104,7 +104,7 @@ test/
   e2e/            Playwright journeys
   contract/       behavior shared by a real implementation and its test twin
   support/        test twins: the in-memory recipe store, a stand-in for GitHub's API
-  fixtures/       real ingredient lines (en, pt) with their expected parses
+  fixtures/       real ingredient lines (en, pt) with their expected parses, and pasted recipes with where each part goes
 tools/            dev server, icon renderer, the website's screenshots and their sample recipes
 .github/          CI: check, unit and e2e on every push
 docs/mockups/     static design mockups
@@ -137,6 +137,7 @@ npm run check:deploy -- https://pauloq.com/mirepoix/  # check a deployed site
 - The service worker's file list (`SHELL` in `app/sw.js`) must match the files in `app/`; a unit test fails when they drift. Its `VERSION` moves with `package.json`'s version, and bumping both is what makes installed devices pick up a release.
 - The website is `app/about/` (D20): `npm run dev`, then http://localhost:5173/about/. Its "Try a line" box imports the app's own parser and words, so it needs no upkeep of its own. Its screenshots are real: `npm run screenshots` takes them from the running app with the sample recipes in `tools/sample-recipes.js`, in both languages and themes. Run it on a Mac for Apple's fonts; set `CHROMIUM_PATH` to use a Chrome binary other than Playwright's. When a feature changes what it does, check the website's words too, in both pages.
 - The ingredient parser's expectations live in `test/fixtures/ingredients.en.txt` and `ingredients.pt.txt`, one case per line: `line => quantity | unit | name | note | equivalents | doubts`. When a real recipe line reads wrong, add it there first (the test fails), then fix the parser.
+- Whole pasted recipes live in `test/fixtures/paste/`, one per file, with where each part should go (its README says how). When a paste lands in the wrong box, add it there first, then fix `app/domain/paste.js`.
 - Every word on screen lives in `app/ui/i18n.js`, in English and Portuguese; new text goes in both. Type-checking and `npm test` fail when Portuguese is missing something English has. Browser tests run with an English browser (`playwright.config.js`); the Portuguese ones set their own.
 - Tests never touch real GitHub (D12). `test/support/fake-github.js` answers like the parts of GitHub's API that Mirepoix uses; browser tests route `api.github.com` to it, so separate browser contexts act as devices sharing one repository.
 - Only `app/`, the code that ships, is type-checked. Tests and tools run as plain JavaScript, which keeps `@types/node` out of the dependency list.

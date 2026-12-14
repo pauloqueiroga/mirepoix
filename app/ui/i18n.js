@@ -415,7 +415,7 @@ const pt = {
   stepCount: (steps, groups) => `${steps} ${steps === 1 ? 'passo' : 'passos'}${groups > 1 ? ` em ${groups} grupos` : ''}`,
   pasteRecipe: 'Colar uma receita inteira',
   pasteMore: 'Colar mais nesta receita',
-  pasteHint: 'Cole uma receita, ou qualquer parte dela. O Mirepoix encontra as seções pelos títulos, em português ou em inglês, e acrescenta tudo ao fim das caixas abaixo.',
+  pasteHint: 'Cole uma receita, ou qualquer parte dela. O Mirepoix encontra as seções pelos subtítulos, em português ou em inglês, e acrescenta tudo ao fim das caixas abaixo.',
   pasteBox: 'Texto para colar',
   pasteInto: 'Vai para',
   pasteFind: 'Encontrar as seções',

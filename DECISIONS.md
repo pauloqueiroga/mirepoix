@@ -323,7 +323,7 @@ How D4-D7 came out in code (`app/store/`), and the choices made on the way.
 
 ## D26. Smart paste (R4)
 
-**Proposed** · 2026-12-14
+**Accepted** · 2026-12-14
 
 - **Context:** "I might paste sections or chunks at a time, and not always the full recipe in the same format" (USER-MIND). Until now each section had its own box, so a whole recipe had to be cut up by hand.
 - **One more box, in the editor:** "Paste a recipe", for new recipes and ones being edited, with a choice of where it goes: *Find the sections* (the default), or Ingredients, Preparation, Variations or Notes (R4.3). A line says what adding it would do ("Adds the title, Makes, 4 ingredients and 3 steps"), and **Add to the recipe** puts it in the usual boxes, at the end of what's there, and opens Variations or Notes when something went in. Nothing is saved until Save, and Cancel throws it all away (D10), asking first even when there's text only in the paste box. The recipe screen stays read-only. Pasting straight into a section's box works as before, without any sorting: guessing behind the cook's back is what D9 rules out.

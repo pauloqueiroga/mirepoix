@@ -969,6 +969,7 @@ h3 { text-wrap: balance; }
 
 .points li:nth-child(2) h3::before { background: var(--carrot-die); box-shadow: none; rotate: -8deg; }
 .points li:nth-child(3) h3::before { background: var(--celery-die); box-shadow: none; rotate: 20deg; }
+.points li:nth-child(4) h3::before { rotate: -16deg; }
 
 .points p {
   max-width: 56ch;
