@@ -1,0 +1,26 @@
+Uma receita de família, de domingo.
+
+Para a farofa:
+2 colheres (sopa) de manteiga
+1 cebola picada
+2 xícaras de farinha de mandioca
+sal a gosto
+
+Derreta a manteiga e doure a cebola.
+Junte a farinha aos poucos, mexendo sempre.
+Acerte o sal.
+===== goes to =====
+[ingredients]
+Para a farofa:
+2 colheres (sopa) de manteiga
+1 cebola picada
+2 xícaras de farinha de mandioca
+sal a gosto
+[preparation]
+Derreta a manteiga e doure a cebola.
+
+Junte a farinha aos poucos, mexendo sempre.
+
+Acerte o sal.
+[notes]
+Uma receita de família, de domingo.

@@ -40,7 +40,7 @@ test('adds a recipe by pasting its ingredients', async ({ page }) => {
 
   await page.getByLabel('Title').fill('Pão de queijo');
   await page.getByRole('radio', { name: 'Português' }).check();
-  await page.getByLabel(/^Ingredients/).fill(PAO_DE_QUEIJO);
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill(PAO_DE_QUEIJO);
 
   const preview = page.getByRole('region', { name: 'How Mirepoix reads the ingredients' });
   const row = (/** @type {string} */ name) => preview.getByRole('row').filter({ hasText: name }).first();
@@ -77,7 +77,7 @@ test('adds a recipe by pasting its ingredients', async ({ page }) => {
 
 test('the preview follows the recipe language', async ({ page }) => {
   await page.goto('/#/new');
-  await page.getByLabel(/^Ingredients/).fill('1.500 g de farinha');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('1.500 g de farinha');
   const quantity = page.getByRole('region', { name: 'How Mirepoix reads the ingredients' }).getByRole('cell').first();
   await page.getByRole('radio', { name: 'English' }).check();
   await expect(quantity).toHaveText('1.5');
@@ -88,7 +88,7 @@ test('the preview follows the recipe language', async ({ page }) => {
 test('the preview reads numbers written as words', async ({ page }) => {
   await page.goto('/#/new');
   await page.getByRole('radio', { name: 'Português' }).check();
-  await page.getByLabel(/^Ingredients/).fill('dois ovos\ntrês quartos de xícara de leite\nvinte e cinco gramas de fermento');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('dois ovos\ntrês quartos de xícara de leite\nvinte e cinco gramas de fermento');
   const preview = page.getByRole('region', { name: 'How Mirepoix reads the ingredients' });
   const row = (/** @type {string} */ name) => preview.getByRole('row').filter({ hasText: name }).first();
   await expect(row('ovos').getByRole('cell')).toHaveText(['2', 'count', 'ovos']);
@@ -103,7 +103,7 @@ test('says what is missing instead of saving', async ({ page }) => {
   await expect(alert).toHaveText('Give the recipe a title.');
 
   await page.getByLabel('Title').fill('Cookies');
-  await page.getByLabel(/^Ingredients/).fill('2 eggs\n2 cups');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('2 eggs\n2 cups');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(alert).toHaveText('Line 2 has no ingredient name.');
   await expect(page.getByRole('heading', { name: 'New recipe' })).toBeVisible();

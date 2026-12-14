@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseItems, parseSteps, renderItems, renderSteps } from '../../app/domain/sections.js';
+import { isNumbered, parseItems, parseSteps, renderItems, renderSteps } from '../../app/domain/sections.js';
 
 /** @param {string[]} steps */
 const one = (steps) => [{ heading: '', steps }];
@@ -18,6 +18,16 @@ test('blank lines separate steps, and the lines of a paragraph join up', () => {
 test('numbered steps start at each number, even with wrapped lines and no blank lines', () => {
   const pasted = '1. Preheat the oven\nto 180 °C.\n2) Mix everything.\n\n3. Bake for 25 minutes.';
   assert.deepEqual(parseSteps(pasted), one(['Preheat the oven to 180 °C.', 'Mix everything.', 'Bake for 25 minutes.']));
+});
+
+test('"Step 1" and "Passo 2:" number steps too, even on a line of their own (R4.2)', () => {
+  assert.deepEqual(parseSteps('Step 1\nPreheat the oven.\nStep 2\n\nMix everything\ntogether.'), one(['Preheat the oven.', 'Mix everything together.']));
+  assert.deepEqual(parseSteps('Passo 1: Ferva o leite.\nPasso 2 - Escalde o polvilho.\nETAPA 3. Asse.'), one(['Ferva o leite.', 'Escalde o polvilho.', 'Asse.']));
+  assert.deepEqual(parseSteps('Step back and let it rest.\nSteps are easy.'), one(['Step back and let it rest.', 'Steps are easy.']), 'only with a number');
+  const saved = one(['Passo 2 do livro: bata tudo.', 'Step 3 of the old card, redone.']);
+  assert.deepEqual(parseSteps(renderSteps(saved)), saved, 'and a mark after it: a step that starts that way reads back the same');
+  assert.ok(isNumbered('1. Mix') && isNumbered('2) Mix') && isNumbered('Step 3') && isNumbered('passo 4: Asse'));
+  assert.ok(!isNumbered('2 eggs') && !isNumbered('- salt') && !isNumbered('1/2 cup milk') && !isNumbered('1.5 kg flour'));
 });
 
 test('a short line ending in ":" starts a group of steps', () => {

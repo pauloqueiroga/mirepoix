@@ -184,7 +184,7 @@ test('on a plain http:// page, where browsers offer no encryption, the sync scre
 
   await page.goto('/#/new');
   await page.getByLabel('Title').fill('Feijoada');
-  await page.getByLabel(/^Ingredients/).fill('500 g feijão preto');
+  await page.getByRole('textbox', { name: /^Ingredients/ }).fill('500 g feijão preto');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('list', { name: 'Recipes' }).getByRole('listitem')).toHaveText(['Feijoada']);
   await expect(chip(page)).toHaveText('This device only');

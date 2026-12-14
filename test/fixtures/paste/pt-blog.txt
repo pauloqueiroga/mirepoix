@@ -1,0 +1,48 @@
+**Pão de queijo mineiro**
+
+Rende 30 unidades
+Fonte: caderno da vó Lia
+
+Ingredientes:
+- 500 g de polvilho azedo
+- 1 copo americano de leite
+- 1/2 copo de óleo
+- pitada de sal
+- 3 ovos
+- 2 xícaras (200 g) de queijo meia-cura ralado
+
+Modo de preparo:
+1. Ferva o leite, o óleo e o sal.
+2. Escalde o polvilho com a mistura
+quente e deixe esfriar.
+3. Junte os ovos e o queijo.
+4. Asse a 180 °C por 25 minutos.
+
+Variações:
+Troque metade do polvilho azedo por polvilho doce.
+
+Dicas:
+Congela bem, já enrolado.
+===== goes to =====
+title: Pão de queijo mineiro
+source: caderno da vó Lia
+makes: 30 unidades
+[ingredients]
+500 g de polvilho azedo
+1 copo americano de leite
+1/2 copo de óleo
+pitada de sal
+3 ovos
+2 xícaras (200 g) de queijo meia-cura ralado
+[preparation]
+Ferva o leite, o óleo e o sal.
+
+Escalde o polvilho com a mistura quente e deixe esfriar.
+
+Junte os ovos e o queijo.
+
+Asse a 180 °C por 25 minutos.
+[variations]
+Troque metade do polvilho azedo por polvilho doce.
+[notes]
+Congela bem, já enrolado.

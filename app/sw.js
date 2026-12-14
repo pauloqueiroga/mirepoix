@@ -3,7 +3,7 @@
 // file changes, so VERSION moves with package.json's version on every release.
 // A unit test keeps SHELL equal to the files in app/.
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const CACHE = `mirepoix-shell-${VERSION}`;
 const SHELL = [
   './',
@@ -34,6 +34,7 @@ const SHELL = [
   'domain/fingerprint.js',
   'domain/ingredients.js',
   'domain/markdown.js',
+  'domain/paste.js',
   'domain/quantity.js',
   'domain/recipe.js',
   'domain/scale.js',

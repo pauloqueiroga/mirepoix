@@ -251,7 +251,7 @@ Stir in the mushrooms, the rest of the butter and the parmesan.`,
   },
 ];
 
-/** What each language's screenshots open, search for, and type into a new recipe. */
+/** What each language's screenshots open, search for, type into a new recipe, and paste whole (R4). */
 export const SCENES = {
   en: {
     featured: 'Brown butter chocolate chip cookies',
@@ -268,6 +268,25 @@ a pinch of salt
 3 tbsp butter, melted
 1 knob of butter, for the pan`,
     },
+    paste: `Lemon drizzle cake
+
+Serves 8
+Source: The Sunday Baker, p. 54
+
+Ingredients
+225 g butter, softened
+225 g caster sugar
+4 eggs
+225 g self-raising flour
+2 lemons, zested
+For the drizzle:
+85 g granulated sugar
+
+Method
+1. Heat the oven to 180 °C and line a loaf tin.
+2. Beat the butter and sugar until pale, then the eggs one at a time.
+3. Fold in the flour and the zest, and bake for 45 minutes.
+4. Mix the sugar with the lemon juice and pour it over the warm cake.`,
   },
   pt: {
     featured: 'Bolo de cenoura',
@@ -280,5 +299,20 @@ a pinch of salt
 3 ovos
 1 xícara (200 g) de açúcar, para a calda`,
     },
+    paste: `Brigadeiro de panela
+
+Rende 25 unidades
+Fonte: caderno da tia Nena
+
+Ingredientes
+1 lata de leite condensado
+1 colher (sopa) de manteiga
+4 colheres (sopa) de chocolate em pó
+chocolate granulado para enrolar
+
+Modo de preparo
+1. Leve ao fogo baixo o leite condensado, a manteiga e o chocolate.
+2. Mexa sem parar, até desgrudar do fundo da panela.
+3. Deixe esfriar, enrole e passe no granulado.`,
   },
 };

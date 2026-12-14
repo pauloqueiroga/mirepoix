@@ -10,11 +10,7 @@ Items have IDs (e.g. `R1.5`) so that commits, tests and decisions can refer to t
 
 ### Planned releases, in order
 
-**R4 · Smart paste.**
-
-- **R4.1 Whole-recipe paste.** One box. Sections are found by their headings in English or Portuguese (Ingredients/Ingredientes, Preparation/Method/Modo de preparo, Variations/Variações, Notes/Notas/Dicas).
-- **R4.2 Steps and stray ingredients.** Split steps on numbered lines and paragraphs, and spot ingredient-looking lines that have no heading.
-- **R4.3 Paste into an existing recipe.** The pasted text is appended to the section you choose.
+(nothing planned right now)
 
 ### Later
 

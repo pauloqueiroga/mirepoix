@@ -100,7 +100,7 @@
           <p class="eyebrow">Capture</p>
           <h2 id="capture-title">Paste it in,<br> <em>Mirepoix reads it.</em></h2>
         </div>
-        <p class="section-intro">Copy a recipe from a website, type it from a book, or bring it over a chunk at a time. Every ingredient line becomes quantity, unit and name as you go, and you see how it was read before you save.</p>
+        <p class="section-intro">Copy a whole recipe from a website and Mirepoix finds its sections, type it from a book, or bring it over a chunk at a time. Every ingredient line becomes quantity, unit and name as you go, and you see how it was read before you save.</p>
       </div>
 
       <div class="capture-layout">
@@ -108,7 +108,13 @@
           <span class="board" aria-hidden="true"></span>
           <span class="die die-carrot b1" aria-hidden="true"></span>
           <span class="die die-onion b2" aria-hidden="true"></span>
-          <figure class="phone tilt-left">
+          <figure class="phone capture-back">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="shots/en-dark-paste.png">
+              <img src="shots/en-light-paste.png" width="780" height="1688" loading="lazy" decoding="async" alt="Pasting a whole recipe into Mirepoix: a lemon drizzle cake, with its headings, in one box, “Find the sections” chosen, and “Adds the title, the source, Makes, 6 ingredients, and 4 steps.” under Add to the recipe.">
+            </picture>
+          </figure>
+          <figure class="phone capture-front">
             <picture>
               <source media="(prefers-color-scheme: dark)" srcset="shots/en-dark-editor.png">
               <img src="shots/en-light-editor.png" width="780" height="1688" loading="lazy" decoding="async" alt="A new recipe in Mirepoix: pancake ingredients pasted in, and a table showing how each line was read, with “1 knob of butter” flagged to check.">
@@ -158,6 +164,10 @@
       </div>
 
       <ul class="points" data-reveal>
+        <li>
+          <h3>A whole recipe in one go.</h3>
+          <p>Paste it all, from a site, a blog or a message. Mirepoix finds the title, Makes and the sections by their headings, in English or Portuguese, tells the ingredients from the steps when there are no headings, and puts it all in the boxes for you to check.</p>
+        </li>
         <li>
           <h3>Two languages in one box.</h3>
           <p>Each recipe is read in English or Portuguese, so “2 cups flour” and “2 xícaras de farinha” sit side by side.</p>
@@ -444,10 +454,10 @@
           <h3>Your measures</h3>
           <p>More ways to write equivalents, units of your own like “tablete”, recipes doubled or halved, and copies in Markdown.</p>
         </li>
-        <li class="next">
-          <span class="chip alert">Next</span>
+        <li class="here">
+          <span class="chip ok">Here</span>
           <h3>Smart paste</h3>
-          <p>Paste a whole recipe in one go and Mirepoix finds the sections.</p>
+          <p>Paste a whole recipe, or any part of it, and Mirepoix finds the title and the sections.</p>
         </li>
         <li class="later">
           <span class="chip neutral">Later</span>
