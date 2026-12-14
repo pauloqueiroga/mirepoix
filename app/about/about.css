@@ -703,7 +703,7 @@ h3 { text-wrap: balance; }
   padding-block: 24px;
 }
 
-/* A board across, under a single phone, and two pieces from it. */
+/* A board across, under the phones, and two pieces from it. */
 .capture-art .board,
 .home-art .board,
 .devices-art .board {
@@ -718,9 +718,22 @@ h3 { text-wrap: balance; }
 .b1 { --size: 24px; --bob: 7s; top: 9%; left: 6%; rotate: 16deg; }
 .b2 { --size: 18px; --bob: 6s; right: 7%; bottom: 10%; rotate: -20deg; }
 
+/* A whole recipe pasted, behind; how Mirepoix reads it, in front. */
 .capture-art .phone {
   position: relative;
-  width: min(62%, 290px);
+  grid-area: 1 / 1;
+  width: min(50%, 250px);
+}
+
+.capture-back {
+  translate: -36% -5%;
+  rotate: -5deg;
+}
+
+.capture-front {
+  z-index: 1;
+  translate: 38% 6%;
+  rotate: 4deg;
 }
 
 /* Try a line: the app's ingredient reader, live. */

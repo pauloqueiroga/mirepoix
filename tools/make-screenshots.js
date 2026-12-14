@@ -23,7 +23,7 @@ const OUT = fileURLToPath(new URL('../app/about/shots/', import.meta.url));
 const LANGS = /** @type {const} */ (['en', 'pt']);
 const THEMES = /** @type {const} */ (['light', 'dark']);
 /** Every screen the website shows, in the order they're taken. */
-const SHOTS = /** @type {const} */ (['list', 'search', 'recipe', 'cook', 'note', 'editor', 'sync', 'backup']);
+const SHOTS = /** @type {const} */ (['list', 'search', 'recipe', 'cook', 'note', 'editor', 'paste', 'sync', 'backup']);
 /** @typedef {typeof SHOTS[number]} Shot */
 
 /**
@@ -185,6 +185,18 @@ async function shoot(page, lang, device, file) {
     window.scrollBy(0, bottom - window.innerHeight + 16);
   });
   await snap('editor');
+
+  // A whole recipe pasted in one box (R4), and what adding it would do.
+  await page.goto('/');
+  await page.goto('/#/new');
+  await page.locator(`input[type=radio][value=${lang}]`).check();
+  await page.locator('details.paste summary').click();
+  await page.locator('#paste').fill(scene.paste);
+  await page.locator('#paste').blur();
+  // The top of the recipe, title and headings, rather than where the typing ended.
+  await page.locator('#paste').evaluate((box) => { box.scrollTop = 0; });
+  await page.locator('.paste-actions [role=status]').filter({ hasText: /\S/ }).waitFor();
+  await snap('paste');
 
   await page.goto('/#/sync');
   await page.locator('h1').waitFor();
