@@ -6,7 +6,8 @@
 
 // A step's number: "1.", "2)", "Step 3", "Passo 4:". Sites often put "Step 1"
 // on a line of its own, the step under it (R4.2).
-const NUMBER = String.raw`(?:step|passo|etapa)\s*\d+\s*[.:)\-–—]?|\d+[.)]`;
+// "Step 2" only with a mark after it, or alone: "Passo 2 do livro" is a step's text.
+const NUMBER = String.raw`(?:step|passo|etapa)\s*\d+(?:\s*[.:)\-–—]|\s*$)|\d+[.)]`;
 const NUMBERED = new RegExp(`^(?:${NUMBER})(?:\\s+|$)`, 'iu');
 const MARKER = new RegExp(`^(?:${NUMBER}|[-–—•*·▪◦‣⁃])(?:\\s+|$)`, 'iu');
 const HEADING_MAX_WORDS = 6;

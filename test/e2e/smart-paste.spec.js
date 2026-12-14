@@ -119,6 +119,17 @@ test('pasting into an existing recipe adds to the end of the section you choose 
   await expect(page.getByText('Asse congelado, sem descongelar.')).toBeVisible();
 });
 
+test('with nothing new to add, the paste stays in its box and the screen says so', async ({ page }) => {
+  await page.goto('/#/new');
+  await page.getByText('Paste a whole recipe').click();
+  await page.getByRole('radio', { name: 'Notes' }).check();
+  const paste = page.getByRole('textbox', { name: 'Text to paste' });
+  await paste.fill('Notes');
+  await page.getByRole('button', { name: 'Add to the recipe' }).click();
+  await expect(page.getByRole('status')).toHaveText('Nothing new to add yet.');
+  await expect(paste).toHaveValue('Notes');
+});
+
 test('nothing is kept until Save: Cancel asks, even with text only in the paste box', async ({ page }) => {
   await page.goto('/#/new');
   await page.getByText('Paste a whole recipe').click();

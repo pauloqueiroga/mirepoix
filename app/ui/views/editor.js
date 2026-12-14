@@ -146,7 +146,12 @@ export function editorView({ lang, recipe, tags: known = [], units = [], save, r
       pasteText.focus();
       return;
     }
-    const { draft: next } = pasting();
+    const { draft: next, added } = pasting();
+    // Nothing new, say so, and keep the text.
+    if (!Object.values(added).some(Boolean)) {
+      pasteStatus.textContent = t.pasteAdds(added);
+      return;
+    }
     title.value = next.title;
     source.value = next.source;
     makes.value = next.yield;

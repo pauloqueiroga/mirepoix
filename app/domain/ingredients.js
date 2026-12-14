@@ -164,7 +164,7 @@ export function unbulleted(line) {
 export function readsAsIngredient(line, lang, units = []) {
   const { ingredient, doubts } = parseIngredient(line, lang, units);
   if (!ingredient.name || doubts.some((doubt) => doubt.code === 'unclear-quantity' || doubt.code === 'unclear-override')) return false;
-  return Boolean(ingredient.quantity) || ingredient.note.split(', ').some((note) => ONLY_NOTE.test(note));
+  return Boolean(ingredient.quantity) || ingredient.note.split(', ').some((note) => ONLY_NOTE.test(note.replace(/[.!;]+$/u, '')));
 }
 
 /**

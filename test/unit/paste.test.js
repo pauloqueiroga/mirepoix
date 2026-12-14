@@ -42,8 +42,17 @@ async function fixtures() {
   }));
 }
 
-test('ingredient lines come without their bullets and checkboxes', () => {
+test('ingredient lines come without their bullets and checkboxes, and bold group headings are groups', () => {
   assert.equal(readPaste('Ingredients\n▢ 1 cup flour\n- 2 eggs\n• salt to taste', { lang: 'en' }).ingredients, '1 cup flour\n2 eggs\nsalt to taste');
+  assert.equal(readPaste('Ingredients\n**For the sauce:**\n1 cup cream\n__For the top__:\n1 tbsp sugar', { lang: 'en' }).ingredients, 'For the sauce:\n1 cup cream\nFor the top:\n1 tbsp sugar');
+});
+
+test('"to taste." with a full stop is still an ingredient, and doesn\'t end the list', () => {
+  assert.deepEqual(readPaste('Ingredients\n2 cups flour\nSalt and pepper, to taste.\n1 cup milk\nMix it all together.', { lang: 'en' }), {
+    ...NOTHING,
+    ingredients: '2 cups flour\nSalt and pepper, to taste.\n1 cup milk',
+    preparation: 'Mix it all together.',
+  });
 });
 
 test('pasted recipes go to the right boxes (fixtures)', async () => {
@@ -107,6 +116,7 @@ test('the title is a short first line set apart from the rest, or a Markdown tit
   assert.equal(readPaste('Pão de queijo\n500 g de polvilho', { lang: 'pt' }).title, 'Pão de queijo', 'an ingredient right under it');
   assert.equal(readPaste('# Brown butter cookies\n2 eggs', { lang: 'en' }).title, 'Brown butter cookies');
   assert.equal(readPaste('**Brown butter cookies**\n\n2 eggs', { lang: 'en' }).title, 'Brown butter cookies');
+  assert.deepEqual(readPaste('# Ingredients\n2 eggs\n# Method\nMix.', { lang: 'en' }), { ...NOTHING, ingredients: '2 eggs', preparation: 'Mix.' }, 'a Markdown section heading');
 
   assert.equal(readPaste('Pão de queijo', { lang: 'pt' }).title, '', 'a line on its own is just a line');
   assert.equal(readPaste('2 eggs\n\n1 cup sugar', { lang: 'en' }).title, '', 'an ingredient');
@@ -168,7 +178,7 @@ test('into a section: all of it goes there, its headings dropped (R4.3)', () => 
   assert.deepEqual(readPaste('', { lang: 'en' }), NOTHING);
 });
 
-test('adding a paste fills title, source and Makes only when empty, and adds to the end of every box', () => {
+test('adding a paste fills title, source and Makes only when empty, keeps the rest as text, and adds to the end of every box', () => {
   /** @type {Draft} */
   const draft = {
     ...empty('pt'),
@@ -199,13 +209,22 @@ test('adding a paste fills title, source and Makes only when empty, and adds to 
     tags: 'lanche, mineiro',
     ingredients: 'Massa:\n500 g de polvilho azedo\n3 ovos\nqueijo a gosto',
     preparation: 'Ferva o leite.\n\nEscalde o polvilho.\n\nJunte os ovos.\n\nAsse.',
-    notes: 'Congela bem.\n\nUse queijo curado.',
+    notes: 'Congela bem.\n\nPão de queijo da vó\n\nUse queijo curado.',
   });
-  assert.deepEqual(added, { title: false, source: false, yield: true, tags: 1, ingredients: 2, steps: 2, variations: 0, notes: 1 });
+  assert.deepEqual(added, { title: false, source: false, yield: true, tags: 1, ingredients: 2, steps: 2, variations: 0, notes: 2 }, 'the title there already, the pasted one is a note');
 
   const { recipe } = readDraft(next, { id: 'r1' });
   assert.deepEqual(recipe?.ingredients.map((group) => [group.heading, group.items.length]), [['Massa', 3]], 'added to the last group');
   assert.equal(recipe?.preparation[0]?.steps.length, 4, 'the steps already there read the same');
+});
+
+test('a source or Makes line that has nowhere to go stays as text, and so does a second one', () => {
+  const draft = { ...empty('en'), title: 'Cake', source: 'Book' };
+  const { draft: next } = addPaste(draft, 'Source: Aunt Lia\nServes 4\nMakes 2 loaves\nThe Flour Diaries · Makes 12\n\nIngredients\n2 eggs');
+  assert.equal(next.source, 'Book');
+  assert.equal(next.yield, '4');
+  assert.equal(next.notes, 'Source: Aunt Lia\n\nMakes 2 loaves\n\nThe Flour Diaries · Makes 12');
+  assert.equal(readPaste('Tags: bread\nEtiquetas: lanche\nIngredients\n2 eggs', { lang: 'en' }).tags, 'bread, lanche', 'tags add up');
 });
 
 test('adding into a section, or adding nothing', () => {

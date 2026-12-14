@@ -25,6 +25,7 @@ import { parseTags, renderTags, sameTag } from './tags.js';
  *   ingredients: number, steps: number, variations: number, notes: number }} Added
  */
 /** @typedef {{ section: Section | null, group: string, lines: string[] }} Part  null: before any heading */
+/** @typedef {{ title: boolean, source: boolean, yield: boolean }} Fills */
 
 /**
  * Section headings in either language, compared the way search compares
@@ -70,16 +71,19 @@ const WORDY_SENTENCE = 6;
 /**
  * Sorts a paste into the editor's boxes.
  * @param {string} text
- * @param {{ lang: Lang, units?: readonly string[], into?: Into }} options
+ * @param {{ lang: Lang, units?: readonly string[], into?: Into, fills?: Fills }} options
  *   lang: the recipe's, for reading ingredients; units: the cook's own (R5.2);
- *   into: a section to put it all in (R4.3), or 'find' to find the sections (R4.1)
+ *   into: a section to put it all in (R4.3), or 'find' to find the sections (R4.1);
+ *   fills: which of title, source and Makes it may fill; a line for one it
+ *   may not stays text, so nothing pasted is lost
  * @returns {Pasted}
  */
-export function readPaste(text, { lang, units = [], into = 'find' }) {
+export function readPaste(text, { lang, units = [], into = 'find', fills = { title: true, source: true, yield: true } }) {
   /** @type {Pasted} */
   const pasted = { title: '', source: '', yield: '', tags: '', ingredients: '', preparation: '', variations: '', notes: '' };
-  const lines = text.split(/\r?\n/u).map((line) => line.replace(/\s+/gu, ' ').trim());
-  if (into === 'find') takeTitle(lines, pasted, lang, units);
+  // Spaces squashed, and a line in bold ("**For the sauce:**") read as plain.
+  const lines = text.split(/\r?\n/u).map((line) => line.replace(/\s+/gu, ' ').trim().replace(/^(\*\*|__)(.+)\1(:?)$/u, '$2$3'));
+  if (into === 'find' && fills.title) takeTitle(lines, pasted, lang, units);
 
   /** @type {Part} */
   let part = { section: null, group: '', lines: [] };
@@ -108,7 +112,7 @@ export function readPaste(text, { lang, units = [], into = 'find' }) {
     for (const one of parts) put(into, one.lines, one.group);
   } else {
     // Before any heading: what the recipe is, then text sorted by how it reads.
-    const loose = parts.flatMap((one) => (one.section ? [] : one.lines)).filter((line) => !takeMeta(line, pasted));
+    const loose = parts.flatMap((one) => (one.section ? [] : one.lines)).filter((line) => !takeMeta(line, pasted, fills));
     const { before, run, after } = sortLoose(loose, lang, units);
     const body = headed.has('ingredients') || headed.has('preparation');
     put(run.length > 0 || body ? 'notes' : 'preparation', before);
@@ -148,13 +152,14 @@ export function readPaste(text, { lang, units = [], into = 'find' }) {
  */
 export function addPaste(draft, text, { units = [], into = 'find' } = {}) {
   const { lang } = draft;
-  const pasted = readPaste(text, { lang, units, into });
+  const fills = { title: !draft.title.trim(), source: !draft.source.trim(), yield: !draft.yield.trim() };
+  const pasted = readPaste(text, { lang, units, into, fills });
   const next = { ...draft };
   /** @type {Added} */
   const added = { title: false, source: false, yield: false, tags: 0, ingredients: 0, steps: 0, variations: 0, notes: 0 };
 
   for (const field of /** @type {const} */ (['title', 'source', 'yield'])) {
-    if (pasted[field] && !draft[field].trim()) {
+    if (pasted[field]) {
       next[field] = pasted[field];
       added[field] = true;
     }
@@ -226,12 +231,12 @@ function takeTitle(lines, pasted, lang, units) {
   const next = lines.findIndex((other, i) => i > first && Boolean(other));
   const nextLine = lines[next] ?? '';
   const apart = next > first + 1 || Boolean(headingOf(nextLine)) || isMeta(nextLine) || readsAsIngredient(nextLine, lang, units);
-  const title = markdown
+  const title = markdown && !headingOf(line)
     ? String(markdown[1])
     : next > 0 && apart && line.split(' ').length <= TITLE_MAX_WORDS && !/[.,;:!?]$/u.test(line) &&
       !headingOf(line) && !isMeta(line) && !isNumbered(line) && !readsAsIngredient(line, lang, units) && line;
   if (!title) return;
-  pasted.title = title.replace(/^(\*\*|__)(.+)\1$/u, '$2').trim();
+  pasted.title = title.trim();
   lines[first] = '';
 }
 
@@ -240,15 +245,18 @@ function takeTitle(lines, pasted, lang, units) {
  * recipes write them: "Serves 4", "Rende 30 unidades", "Fonte: Dona Benta",
  * "Tags: bread", and Mirepoix's own "The Flour Diaries · Makes 24 cookies".
  * @param {string} line
- * @param {Pasted} pasted filled where it's still empty
- * @returns {boolean} whether the line said one of those
+ * @param {Pasted} pasted
+ * @param {Fills} fills
+ * @returns {boolean} whether the line was taken: only when all it says can
+ *   go in empty fields (tags always can), or it stays text
  */
-function takeMeta(line, pasted) {
+function takeMeta(line, pasted, fills) {
   const meta = readMeta(line);
   if (!meta) return false;
-  for (const field of /** @type {const} */ (['source', 'yield', 'tags'])) {
-    if (meta[field] && !pasted[field]) pasted[field] = meta[field];
-  }
+  const fields = /** @type {const} */ (['source', 'yield']).filter((field) => meta[field]);
+  if (fields.some((field) => !fills[field] || pasted[field])) return false;
+  for (const field of fields) pasted[field] = meta[field] ?? '';
+  if (meta.tags) pasted.tags = [pasted.tags, meta.tags].filter(Boolean).join(', ');
   return true;
 }
 
